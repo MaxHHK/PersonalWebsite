@@ -18,7 +18,7 @@ Then open <http://localhost:8000>. Serving the files over HTTP keeps relative li
 | --- | --- |
 | [`index.html`](index.html) | Main landing page, introduction, annual-summary links, and navigation to the other sections. |
 | [`CV/`](CV/) | CV/profile page (`index.html`), its template assets, and the LaTeX source `resume.tex`. The downloadable root résumé is [`resume.pdf`](resume.pdf). |
-| [`Summary/`](Summary/) | Year-by-year personal summaries for 2017–2025. 2017 and 2018 are PDFs; later years have standalone HTML pages and supporting assets. 2021 also has `notes.html`; 2023 includes an audio file; 2025 has `content.html`. |
+| [`Summary/`](Summary/) | Year-by-year personal summaries for 2017–2026. 2017 and 2018 are PDFs; later years have standalone HTML pages and supporting assets. 2021 also has `notes.html`; 2023 includes an audio file; 2025 has `content.html`. |
 | [`Blogs/`](Blogs/) | Blog landing page and dated/yearly entries, with images and page-specific static resources. |
 | [`Diary/`](Diary/) | Diary pages for 2022 and 2024, with their own styles, scripts, fonts, and pictures. |
 | [`Artistry/`](Artistry/) | Photography portfolio, galleries, and individual collection pages, backed by `Works/` image collections and shared page assets. `output.py` is a small Python snippet that prints gallery slide markup. |
@@ -40,3 +40,9 @@ The top-level `static/` directory serves the homepage and related root-level con
 - Add images, fonts, or scripts alongside the section that uses them unless they are intentionally shared by the homepage.
 - The site has no build step or dependency installation. A static file host can serve the repository contents as-is; `CNAME` indicates the configured custom domain.
 - There is no automated test suite in this repository. Review changed pages in a browser, especially links and image paths.
+
+## 2026 spatial summary
+
+Open `/Summary/2026/` through the local server. This first scene contains a procedural sea, stone terrace, open gallery, and three selectable abstract placeholder works. Drag to look around, scroll or pinch to zoom, and use the Terrace / Gallery / Horizon buttons to navigate. Daylight and dusk are available. Reading view exposes all three placeholders as keyboard-accessible buttons and remains available if WebGL cannot initialise. With JavaScript disabled, the placeholder descriptions remain visible.
+
+The scene uses a locally vendored Three.js r170 module (MIT; license in `Summary/2026/vendor/`). It needs no build step, CDN, external fonts, or remote artwork. `scene.js` defines geometry, viewpoints, and placeholder entries; `scene.css` controls the interface and responsive layout. The scene pauses while hidden or in Reading view, and honours reduced-motion preferences. Immersive WebXR headset navigation is a subsequent milestone, not part of this initial scene.
