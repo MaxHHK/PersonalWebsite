@@ -13,18 +13,29 @@
     <div id="world" aria-label="An interactive three-dimensional terrace and gallery on a still sea"></div>
     <header class="topbar">
       <a class="wordmark" href="../../index.html#summary" aria-label="Back to annual summaries">HAOKAI HONG <span>/</span> 2026</a>
-      <div class="top-actions"><button id="light-toggle" aria-pressed="false">Dusk</button><button id="read-toggle" aria-pressed="false">Reading view</button></div>
+      <nav class="mode-menu" aria-label="Experience mode">
+        <button id="read-toggle" data-mode="reading" aria-pressed="false">Reading view <span>2D</span></button>
+        <button id="gallery-toggle" data-mode="gallery" aria-pressed="false">Enter gallery <span>3D</span></button>
+      </nav>
+      <div class="top-actions"><button id="light-toggle" aria-pressed="false">Dusk</button></div>
     </header>
     <section class="intro" aria-labelledby="title">
       <p class="eyebrow">AN ANNUAL REFLECTION · 二〇二六</p>
       <h1 id="title">A world<br>within<span>.</span></h1>
       <p class="chinese" lang="zh">内 在 的 世 界</p>
       <p class="description">A place for things seen,<br>words kept, and thoughts still becoming.</p>
-      <button class="enter" id="enter">Enter the gallery <span class="button-mark" aria-hidden="true">＋</span></button>
+      <p class="entry-note">Choose your way in, above.</p>
     </section>
+    <nav id="collection-nav" class="collection-nav" aria-label="Gallery collections" hidden>
+      <button data-focus="seen" aria-pressed="true">Photos</button><button data-focus="thought" aria-pressed="false">Thoughts</button><button data-focus="read" aria-pressed="false">Books</button>
+    </nav>
+    <div class="spatial-access" id="spatial-access" hidden>
+      <p id="collection-status" role="status" aria-live="polite"></p>
+      <div><button id="previous-item" aria-label="Previous photo">Previous</button><button id="next-item" aria-label="Next photo">Next</button><button id="detail-item">Open detail</button></div>
+    </div>
     <div class="location-label" id="location-label" aria-hidden="true"><span class="label-line"></span><span id="location-name">THE THRESHOLD</span></div>
     <footer class="bottom-bar">
-      <p class="instruction" id="instruction">Drag to look around <span>·</span> Select an exhibit to pause</p>
+      <p class="instruction" id="instruction">Drag the space to look around <span>·</span> Browse directly on each display</p>
       <nav class="viewpoints" aria-label="Scene viewpoints">
         <button data-view="terrace" aria-pressed="true">Terrace</button>
         <button data-view="gallery" aria-pressed="false">Gallery</button>
@@ -37,15 +48,15 @@
   <section class="reading" id="reading" hidden aria-labelledby="reading-title">
     <div class="reading-heading"><p class="eyebrow">2026 · A WORLD WITHIN</p><h2 id="reading-title">Room for what remains.</h2><p>This world is taking shape. Its photographs, reflections, and reading notes will arrive here.</p></div>
     <div class="reading-grid">
-      <button data-exhibit="seen"><span class="art-preview seen"></span><span class="eyebrow">所见 · PHOTOGRAPHY</span><strong>A moment, held.</strong><span>A place reserved for a photograph.</span></button>
-      <button data-exhibit="thought"><span class="art-preview thought"></span><span class="eyebrow">所思 · REFLECTION</span><strong>Still becoming.</strong><span>A place reserved for a thought.</span></button>
-      <button data-exhibit="read"><span class="art-preview read"></span><span class="eyebrow">所读 · READING</span><strong>Between the lines.</strong><span>A place reserved for a reading note.</span></button>
+      <article aria-labelledby="photo-heading"><p class="eyebrow" id="photo-heading">所见 · PHOTOGRAPHY</p><canvas class="reading-panel" data-panel="seen" aria-label="Placeholder photograph"></canvas><div class="card-controls"><button data-step="seen" data-delta="-1" aria-label="Previous photo">Previous</button><button data-step="seen" data-delta="1" aria-label="Next photo">Next</button><button data-exhibit="seen">Open detail</button></div></article>
+      <article aria-labelledby="thought-heading"><p class="eyebrow" id="thought-heading">所思 · REFLECTION</p><h3>Still becoming.</h3><div class="reading-text" tabindex="0" aria-label="Scrollable placeholder reflection"></div><button class="text-detail" data-exhibit="thought">Open detail</button></article>
+      <article aria-labelledby="book-heading"><p class="eyebrow" id="book-heading">所读 · BOOKS</p><canvas class="reading-panel" data-panel="read" aria-label="Placeholder book card"></canvas><div class="card-controls"><button data-step="read" data-delta="-1" aria-label="Previous book">Previous</button><button data-step="read" data-delta="1" aria-label="Next book">Next</button><button data-exhibit="read">Open detail</button></div></article>
     </div>
     <p class="reading-foot">An unfinished year. An open space. <span lang="zh">留白，待续。</span></p>
   </section>
-  <dialog id="exhibit-dialog" aria-labelledby="exhibit-title"><button class="close" id="close-dialog" aria-label="Close exhibit">×</button><div class="dialog-art" id="dialog-art"></div><div class="dialog-copy"><p class="eyebrow" id="exhibit-type"></p><h2 id="exhibit-title"></h2><p id="exhibit-copy"></p><p class="placeholder-label">2026 COLLECTION · SPACE RESERVED</p></div></dialog>
-  <dialog id="help-dialog" aria-labelledby="help-title"><button class="close" id="close-help" aria-label="Close instructions">×</button><div class="help-copy"><p class="eyebrow">TAKE YOUR TIME</p><h2 id="help-title">A little room to wander.</h2><p>Drag gently to look around. Scroll or pinch to move closer. Choose Terrace, Gallery, or Horizon to change your viewpoint.</p><p>Select any of the three framed works to open it. You can also use Reading view to explore with a keyboard or without motion.</p><p>This is the first scene of the 2026 summary. All three works are abstract placeholders.</p><p class="placeholder-label">Immersive headset navigation is planned for a later stage.</p></div></dialog>
-  <noscript><style>.scene-status,.intro,.bottom-bar,.location-label{display:none}.reading[hidden]{display:block!important}</style><p class="no-script">The spatial scene needs JavaScript. The reading view below remains available.</p></noscript>
+  <dialog id="exhibit-dialog" aria-labelledby="exhibit-title"><button class="close" id="close-dialog" aria-label="Close exhibit">×</button><canvas class="dialog-art" id="dialog-art" aria-label="Selected exhibit"></canvas><div class="dialog-copy"><p class="eyebrow" id="exhibit-type"></p><h2 id="exhibit-title"></h2><p id="exhibit-copy"></p><p class="placeholder-label">2026 COLLECTION · SPACE RESERVED</p></div></dialog>
+  <dialog id="help-dialog" aria-labelledby="help-title"><button class="close" id="close-help" aria-label="Close instructions">×</button><div class="help-copy"><p class="eyebrow">TAKE YOUR TIME</p><h2 id="help-title">A little room to wander.</h2><p>Choose Reading view (2D) or Enter gallery (3D) from the same menu above. In the gallery, choose Photos, Thoughts, or Books to move closer to a display.</p><p>Swipe left or right on a photo or book to browse. Scroll or swipe vertically on a reflection to read. The Previous / Next controls also work with a keyboard. Select Open detail, or tap the display, for a separate 2D reading window.</p><p>Drag the surrounding space to look around. Scroll on the space or pinch to zoom.</p><p>This is the first scene of the 2026 summary. All content is clearly marked as placeholder material.</p><p class="placeholder-label">Immersive headset navigation is planned for a later stage.</p></div></dialog>
+  <noscript><style>.scene-status,.intro,.bottom-bar,.location-label{display:none}.reading[hidden]{display:block!important}</style><p class="no-script">This interactive collection needs JavaScript. The 2026 content is still being prepared.</p></noscript>
   <script type="module" src="scene.js"></script>
 </body>
 </html>

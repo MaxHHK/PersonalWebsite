@@ -43,6 +43,15 @@ The top-level `static/` directory serves the homepage and related root-level con
 
 ## 2026 spatial summary
 
-Open `/Summary/2026/` through the local server. This first scene contains a procedural sea, stone terrace, open gallery, and three selectable abstract placeholder works. Drag to look around, scroll or pinch to zoom, and use the Terrace / Gallery / Horizon buttons to navigate. Daylight and dusk are available. Reading view exposes all three placeholders as keyboard-accessible buttons and remains available if WebGL cannot initialise. With JavaScript disabled, the placeholder descriptions remain visible.
+Open `/Summary/2026/` through the local server (ES modules require HTTP, rather than opening the HTML file directly). Reading view (2D) and Enter gallery (3D) are peer options in the header. The spatial scene contains a procedural sea, stone terrace, open gallery, and directly interactive placeholder collections.
 
-The scene uses a locally vendored Three.js r170 module (MIT; license in `Summary/2026/vendor/`). It needs no build step, CDN, external fonts, or remote artwork. `scene.js` defines geometry, viewpoints, and placeholder entries; `scene.css` controls the interface and responsive layout. The scene pauses while hidden or in Reading view, and honours reduced-motion preferences. Immersive WebXR headset navigation is a subsequent milestone, not part of this initial scene.
+- Choose Photos, Thoughts, or Books in the gallery to frame a display comfortably.
+- Swipe horizontally on a photo or book card to cycle through the three placeholders. Their on-surface controls and the keyboard-accessible Previous / Next buttons also browse the collection.
+- Scroll or swipe vertically over the reflection to read the text on its 3D surface. The camera stays still. Scroll up / down buttons provide keyboard access.
+- Drag on the surrounding space to look around; wheel on the space or pinch to zoom. Touch gestures beginning on a display remain assigned to that display until released.
+- Tap a display or choose Open detail to open the current item in a separate 2D dialog. Browsing does not open a dialog.
+- Switch to Reading view for directly visible photo and book cards, a scrollable reflection, and optional detail windows. Photo and book selections are shared between the two modes.
+
+All content is explicitly marked as placeholder material. `content.js` holds the shared collection, selection state, and canvas-surface rendering. `scene.js` defines geometry, viewpoints, and UV-based surface interactions; `scene.css` controls the interface and responsive layout. The scene pauses while hidden or in Reading view, and honours reduced-motion preferences.
+
+The scene uses a locally vendored Three.js r170 module (MIT; license in `Summary/2026/vendor/`). It needs no build step, CDN, external fonts, or remote artwork. Immersive WebXR headset navigation is a subsequent milestone.

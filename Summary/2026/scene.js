@@ -1,40 +1,48 @@
 import * as THREE from './vendor/three.module.js';
+import { state, types, paragraphs, change, selected, subscribe, drawPanel, scrollProgress } from './content.js';
 
 const $ = (selector) => document.querySelector(selector);
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const entries = {
-  seen: { type: '所见 · PHOTOGRAPHY', title: 'A moment, held.', copy: 'A photograph will live here. For now, a study of sea and light holds its place.' },
-  thought: { type: '所思 · REFLECTION', title: 'Still becoming.', copy: 'A reflection will live here. For now, an open circle leaves room for a thought to take shape.' },
-  read: { type: '所读 · READING', title: 'Between the lines.', copy: 'A reading note will live here. For now, these quiet marks stand in for words yet to be kept.' }
-};
 function openExhibit(key) {
-  const entry = entries[key];
-  $('#exhibit-type').textContent = entry.type;
+  const entry = selected(key);
+  $('#exhibit-type').textContent = types[key];
   $('#exhibit-title').textContent = entry.title;
   $('#exhibit-copy').textContent = entry.copy;
-  $('#dialog-art').className = `dialog-art ${key}`;
+  drawPanel($('#dialog-art'), key);
   $('#exhibit-dialog').showModal();
 }
 for (const button of document.querySelectorAll('[data-exhibit]')) button.addEventListener('click', () => openExhibit(button.dataset.exhibit));
+for (const button of document.querySelectorAll('[data-step]')) button.addEventListener('click', () => change(button.dataset.step, Number(button.dataset.delta)));
+for (const paragraph of paragraphs) { const p = document.createElement('p'); p.textContent = paragraph; $('.reading-text').appendChild(p); }
+function refreshReading(key) {
+  const panel = document.querySelector(`[data-panel="${key}"]`);
+  if (panel) { drawPanel(panel, key); panel.setAttribute('aria-label', `${selected(key).title}, placeholder ${state[key] + 1} of 3`); }
+}
+subscribe(refreshReading); refreshReading('seen'); refreshReading('read');
 $('#close-dialog').onclick = () => $('#exhibit-dialog').close();
 $('#help').onclick = () => $('#help-dialog').showModal();
 $('#close-help').onclick = () => $('#help-dialog').close();
 for (const dialog of document.querySelectorAll('dialog')) dialog.addEventListener('click', (event) => { if (event.target === dialog) { const rect = dialog.getBoundingClientRect(); if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dialog.close(); } });
 let reading = false;
-$('#read-toggle').onclick = () => {
-  reading = !reading;
+let worldAvailable = false;
+function setMode(mode) {
+  reading = mode === 'reading';
   document.body.classList.toggle('reading-mode', reading);
   $('#reading').hidden = !reading;
-  $('#read-toggle').setAttribute('aria-pressed', String(reading));
-  $('#read-toggle').textContent = reading ? 'Spatial view' : 'Reading view';
-  if (!reading) window.scrollTo(0, 0);
-};
-
-try { buildWorld(); } catch (error) {
-  console.error('Unable to create spatial scene:', error);
-  $('#scene-status').textContent = 'The spatial view is unavailable. Explore the reading view instead.';
-  $('#read-toggle').click();
+  for (const button of document.querySelectorAll('[data-mode]')) button.setAttribute('aria-pressed', String(button.dataset.mode === mode));
+  window.scrollTo(0, 0);
+  document.dispatchEvent(new Event('experience-mode'));
 }
+$('#read-toggle').onclick = () => setMode('reading');
+try { buildWorld(); worldAvailable = true; } catch (error) {
+  console.error('Unable to create spatial scene:', error);
+  $('#gallery-toggle').disabled = true;
+  $('#gallery-toggle').title = '3D is unavailable on this device';
+  setMode('reading');
+  $('#scene-status').textContent = 'The spatial view is unavailable. Reading view is available.';
+}
+// Keep the reading experience available when WebGL cannot initialise.
+if (!worldAvailable) $('#gallery-toggle').setAttribute('aria-disabled', 'true');
 
 function buildWorld() {
   const host = $('#world');
@@ -122,25 +130,16 @@ function buildWorld() {
     leaf.scale.set(1.05,.65,.9);leaf.position.set(8+Math.cos(angle)*.6,2.8+Math.sin(i*1.7)*.4,3.6+Math.sin(angle)*.53);leaf.castShadow=true;scene.add(leaf);
   }
   const selectable=[];
-  function artTexture(kind){
-    const c=document.createElement('canvas');c.width=768;c.height=960;const g=c.getContext('2d');
-    if(kind==='seen'){
-      const grad=g.createLinearGradient(0,0,0,960);grad.addColorStop(0,'#adcad0');grad.addColorStop(.47,'#edddbc');grad.addColorStop(.48,'#789fa5');grad.addColorStop(1,'#c5d0c3');g.fillStyle=grad;g.fillRect(0,0,768,960);
-      g.fillStyle='#e9e5cd';g.beginPath();g.arc(510,340,44,0,Math.PI*2);g.fill();
-      for(let i=0;i<65;i++){const y=490+i*7;g.fillStyle=`rgba(236,231,205,${.07+(i%4)*.025})`;g.fillRect(0,y,768,1);}
-    }else if(kind==='thought'){
-      g.fillStyle='#dedfd1';g.fillRect(0,0,768,960);
-      for(let i=0;i<3;i++){g.strokeStyle=['#70877e','#9eac98','#bcc4ae'][i];g.lineWidth=2;g.beginPath();g.ellipse(384,460,150+i*59,185+i*60,-.23, .2,Math.PI*2-.15);g.stroke();}
-      g.fillStyle='#70877e';g.beginPath();g.arc(384,460,4,0,Math.PI*2);g.fill();
-    }else{
-      g.fillStyle='#e9e1d1';g.fillRect(0,0,768,960);g.fillStyle='#9b927d';
-      for(let i=0;i<13;i++){g.globalAlpha=.3+(i%3)*.14;g.fillRect(175,260+i*33,i===12?170:340+(i%3)*20,2);}g.globalAlpha=1;
-      g.fillStyle='#c1b296';g.fillRect(175,220,40,3);
-    }
-    // Seeded grain avoids animation or network-loaded artwork.
-    let seed=91;for(let i=0;i<18000;i++){seed=(seed*16807)%2147483647;const x=seed%768;seed=(seed*16807)%2147483647;g.fillStyle=i%2?'#ffffff09':'#203b3807';g.fillRect(x,seed%960,1,1);}
-    const texture=new THREE.CanvasTexture(c);texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=renderer.capabilities.getMaxAnisotropy();return texture;
+  const panelCanvases = {}, panelTextures = {};
+  function artTexture(key) {
+    const c = drawPanel(document.createElement('canvas'), key);
+    const texture = new THREE.CanvasTexture(c);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    panelCanvases[key] = c; panelTextures[key] = texture;
+    return texture;
   }
+  subscribe(key => { drawPanel(panelCanvases[key], key); panelTextures[key].needsUpdate = true; updateCollectionStatus(); invalidate(); });
   ['seen','thought','read'].forEach((key,i)=>{
     const x=-2.8+i*4.25;
     box(2.63,3.24,.12,x,2.98,-4.86,dark);
@@ -155,12 +154,16 @@ function buildWorld() {
     gallery:{position:[1.4,3.2,12],target:[1.4,2.7,-4.7],label:'THE GALLERY · 所见 · 所思 · 所读'},
     horizon:{position:[-7,2.4,5.6],target:[-22,1,-30],label:'THE HORIZON · 未竟'}
   };
-  let currentView='terrace', yaw=0,pitch=0,zoom=1;
+  let currentView='terrace', focused='seen', yaw=0,pitch=0,zoom=1;
   const position=new THREE.Vector3(),target=new THREE.Vector3(),desiredPosition=new THREE.Vector3(),desiredTarget=new THREE.Vector3();
   const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
   function selectView(name,instant=false){
     currentView=name;yaw=0;pitch=0;zoom=1;
     document.body.classList.toggle('exploring',name!=='terrace');
+    $('#collection-nav').hidden = name !== 'gallery' || reading;
+    $('#spatial-access').hidden = name !== 'gallery' || reading;
+    $('#gallery-toggle').setAttribute('aria-pressed', String(name === 'gallery' && !reading));
+    updateCollectionStatus();
     for(const button of document.querySelectorAll('[data-view]'))button.setAttribute('aria-pressed',String(button.dataset.view===name));
     $('#location-name').textContent=views[name].label;
     frameCamera();
@@ -172,13 +175,30 @@ function buildWorld() {
     // Keep the architecture on the right of the opening typography.
     const mobile=host.clientWidth<650;
     if(currentView==='terrace' && mobile){base.set(44,32,59);focus.set(-1,1.5,0);}
-    if(currentView==='gallery' && mobile) base.set(1.4,3.2,34);
+    if(currentView==='gallery'){const x={seen:-2.8,thought:1.45,read:5.7}[focused];focus.set(x,2.98,-4.7);base.set(x,3.03,mobile?4.6:2.8);}
     const offset=base.sub(focus);const spherical=new THREE.Spherical().setFromVector3(offset);
     spherical.theta+=yaw;spherical.phi=THREE.MathUtils.clamp(spherical.phi+pitch,.2,1.49);spherical.radius*=zoom;
     desiredPosition.copy(focus).add(new THREE.Vector3().setFromSpherical(spherical));desiredTarget.copy(focus);
   }
   for(const button of document.querySelectorAll('[data-view]'))button.onclick=()=>selectView(button.dataset.view);
-  $('#enter').onclick=()=>selectView('gallery');
+  $('#gallery-toggle').onclick=()=>{setMode('gallery');selectView('gallery');resize();invalidate();};
+  for(const button of document.querySelectorAll('[data-focus]'))button.onclick=()=>{
+    focused=button.dataset.focus;
+    for(const b of document.querySelectorAll('[data-focus]')) b.setAttribute('aria-pressed',String(b===button));
+    selectView('gallery');
+  };
+  function updateCollectionStatus(){
+    const text = focused === 'thought' ? `Reflection · ${scrollProgress()}% · layout study` : `${selected(focused).title} · ${state[focused]+1} of 3 · placeholder`;
+    $('#collection-status').textContent=text;
+    $('#previous-item').textContent=focused==='thought'?'Scroll up':'Previous';
+    $('#next-item').textContent=focused==='thought'?'Scroll down':'Next';
+    $('#previous-item').setAttribute('aria-label',focused==='thought'?'Scroll reflection up':`Previous ${focused==='seen'?'photo':'book'}`);
+    $('#next-item').setAttribute('aria-label',focused==='thought'?'Scroll reflection down':`Next ${focused==='seen'?'photo':'book'}`);
+    $('#instruction').textContent=currentView==='gallery' ? (focused==='thought'?'Scroll the text to read · Drag the space to look around':'Swipe the display left or right · Drag the space to look around') : 'Drag the space to look around · Browse directly on each display';
+  }
+  $('#previous-item').onclick=()=>change(focused,focused==='thought'?-240:-1);
+  $('#next-item').onclick=()=>change(focused,focused==='thought'?240:1);
+  $('#detail-item').onclick=()=>openExhibit(focused);
   let dusk=false;
   $('#light-toggle').onclick=()=>{
     dusk=!dusk;document.body.classList.toggle('dusk',dusk);$('#light-toggle').setAttribute('aria-pressed',String(dusk));$('#light-toggle').textContent=dusk?'Daylight':'Dusk';
@@ -186,29 +206,60 @@ function buildWorld() {
     waterMaterial.uniforms.deep.value.set(dusk?'#304d61':'#789da5');waterMaterial.uniforms.light.value.set(dusk?'#927f80':'#bacac5');
     scene.fog.color.set(dusk?'#6c7281':'#c4d5d5');hemi.intensity=dusk?1.15:2.7;sun.intensity=dusk?1.5:3.2;sun.color.set(dusk?'#ffd0a0':'#fff0d3');sun.position.y=dusk?8:26;renderer.toneMappingExposure=dusk?.95:1.18;invalidate();
   };
+  function hitDisplay(x,y){
+    const rect=canvas.getBoundingClientRect();
+    pointer.set((x-rect.left)/rect.width*2-1,-(y-rect.top)/rect.height*2+1);
+    raycaster.setFromCamera(pointer,camera); return raycaster.intersectObjects(selectable)[0];
+  }
   const activePointers=new Map();let drag=null,pinchDistance=0,suppressClick=false;
   canvas.addEventListener('pointerdown',e=>{
     activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});canvas.setPointerCapture(e.pointerId);
-    drag={x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,moved:false};
+    const hit=hitDisplay(e.clientX,e.clientY);
+    drag={x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,moved:false,key:hit?.object.userData.exhibit,uv:hit?.uv};
     if(activePointers.size===2){const [a,b]=[...activePointers.values()];pinchDistance=Math.hypot(a.x-b.x,a.y-b.y);suppressClick=true;}
   });
   canvas.addEventListener('pointermove',e=>{
-    if(!activePointers.has(e.pointerId))return;
+    if(!activePointers.has(e.pointerId)){
+      canvas.style.cursor=hitDisplay(e.clientX,e.clientY)?'pointer':'grab'; return;
+    }
     activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
-    if(activePointers.size===2){const[a,b]=[...activePointers.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);if(d>0&&pinchDistance>0)zoom=THREE.MathUtils.clamp(zoom*pinchDistance/d,.55,1.5);pinchDistance=d;invalidate();return;}
+    if(activePointers.size===2){const[a,b]=[...activePointers.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);if(d>0&&pinchDistance>0)zoom=THREE.MathUtils.clamp(zoom*pinchDistance/d,.7,1.5);pinchDistance=d;invalidate();return;}
     if(!drag)return;
-    if(Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)>5)drag.moved=true;
-    yaw=THREE.MathUtils.clamp(yaw-(e.clientX-drag.x)*.003,-.65,.65);pitch=THREE.MathUtils.clamp(pitch-(e.clientY-drag.y)*.002,-.24,.3);
+    if(Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)>6)drag.moved=true;
+    if(drag.key){
+      if(drag.key==='thought') change('thought',(drag.y-e.clientY)*2.2);
+    }else{
+      yaw=THREE.MathUtils.clamp(yaw-(e.clientX-drag.x)*.003,-.65,.65);pitch=THREE.MathUtils.clamp(pitch-(e.clientY-drag.y)*.002,-.24,.3);
+    }
     drag.x=e.clientX;drag.y=e.clientY;invalidate();
   });
   function endPointer(e){
     if(!activePointers.has(e.pointerId))return;
     activePointers.delete(e.pointerId);
-    if(e.type==='pointerup'&&drag&&!drag.moved&&!suppressClick){const rect=canvas.getBoundingClientRect();pointer.set((e.clientX-rect.left)/rect.width*2-1,-(e.clientY-rect.top)/rect.height*2+1);raycaster.setFromCamera(pointer,camera);const hit=raycaster.intersectObjects(selectable)[0];if(hit)openExhibit(hit.object.userData.exhibit);}
+    if(e.type==='pointerup'&&drag&&!suppressClick&&drag.key){
+      const dx=e.clientX-drag.startX,dy=e.clientY-drag.startY;
+      if(drag.moved){if(drag.key!=='thought'&&Math.abs(dx)>28&&Math.abs(dx)>Math.abs(dy))change(drag.key,dx<0?1:-1);}
+      else if(drag.uv.y<.105&&drag.uv.x<.43){
+        change(drag.key,drag.key==='thought'?(drag.uv.x<.23?-240:240):(drag.uv.x<.23?-1:1));
+      }else openExhibit(drag.key);
+    }
     drag=null;if(activePointers.size===0)suppressClick=false;
   }
   canvas.addEventListener('pointerup',endPointer);canvas.addEventListener('pointercancel',endPointer);
-  canvas.addEventListener('wheel',e=>{e.preventDefault();zoom=THREE.MathUtils.clamp(zoom+e.deltaY*.0006,.55,1.5);invalidate();},{passive:false});
+  let wheelAmount=0,wheelKey=null,wheelTime=0;
+  canvas.addEventListener('wheel',e=>{
+    e.preventDefault();const hit=hitDisplay(e.clientX,e.clientY);
+    const scale=e.deltaMode===1?16:e.deltaMode===2?host.clientHeight:1;
+    if(hit){
+      const key=hit.object.userData.exhibit;
+      if(key==='thought') change(key,e.deltaY*scale);
+      else{
+        const now=performance.now();if(key!==wheelKey||now-wheelTime>250)wheelAmount=0;
+        wheelKey=key;wheelTime=now;wheelAmount+=(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)*scale;
+        if(Math.abs(wheelAmount)>70){change(key,Math.sign(wheelAmount));wheelAmount=0;}
+      }
+    }else {zoom=THREE.MathUtils.clamp(zoom+e.deltaY*scale*.0006,.7,1.5);invalidate();}
+  },{passive:false});
   let framePending=false,lastTime=0;
   function invalidate(){if(!framePending){framePending=true;requestAnimationFrame(render);}}
   function render(time){
@@ -225,7 +276,11 @@ function buildWorld() {
   function resize(){const width=host.clientWidth,height=host.clientHeight;if(!width||!height)return;renderer.setSize(width,height);camera.aspect=width/height;frameCamera();camera.updateProjectionMatrix();invalidate();}
   new ResizeObserver(resize).observe(host);
   document.addEventListener('visibilitychange',invalidate);reducedMotion.addEventListener('change',invalidate);
-  $('#read-toggle').addEventListener('click',()=>{if(!reading){resize();invalidate();}});
+  document.addEventListener('experience-mode',()=>{
+    $('#collection-nav').hidden = reading || currentView !== 'gallery';
+    $('#spatial-access').hidden = reading || currentView !== 'gallery';
+    if(!reading){resize();invalidate();}
+  });
   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();$('#scene-status').textContent='The spatial view paused. Reading view is still available.';});
   canvas.addEventListener('webglcontextrestored',()=>{$('#scene-status').textContent='';invalidate();});
   selectView('terrace',true);resize();
