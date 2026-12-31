@@ -1,61 +1,60 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#e5e9e8">
-  <meta name="description" content="2026 · A World Within. A quiet place for things seen, read, and thought.">
-  <title>2026 · A World Within — Haokai Hong</title>
-  <link rel="stylesheet" href="scene.css?v=2026-photos-1">
+  <meta name="description" content="共生 · 2026。与 AI 同在，关于存在的思考。">
+  <title>共生 · 2026 — 洪浩恺</title>
+  <link rel="stylesheet" href="scene.css?v=2026-gongsheng-1">
 </head>
 <body>
   <main id="experience">
-    <div id="world" aria-label="An interactive three-dimensional terrace and gallery on a still sea"></div>
+    <div id="world" aria-label="水上的三维展厅"></div>
     <header class="topbar">
-      <a class="wordmark" href="../../index.html#summary" aria-label="Back to annual summaries">HAOKAI HONG <span>/</span> 2026</a>
-      <nav class="mode-menu" aria-label="Experience mode">
-        <button id="read-toggle" data-mode="reading" aria-pressed="false">Reading view <span>2D</span></button>
-        <button id="gallery-toggle" data-mode="gallery" aria-pressed="false">Enter gallery <span>3D</span></button>
+      <a class="wordmark" href="../../index.html#summary" aria-label="返回年度总结">洪浩恺 <span>/</span> 2026</a>
+      <nav class="mode-menu" aria-label="浏览方式">
+        <button id="read-toggle" data-mode="reading" aria-pressed="false">阅读 <span>2D</span></button>
+        <button id="gallery-toggle" data-mode="gallery" aria-pressed="false">展厅 <span>3D</span></button>
       </nav>
-      <div class="top-actions"><button id="light-toggle" aria-pressed="false">Dusk</button></div>
+      <div class="top-actions"><button id="light-toggle" aria-pressed="false">暮色</button></div>
     </header>
     <section class="intro" aria-labelledby="title">
-      <p class="eyebrow">AN ANNUAL REFLECTION · 二〇二六</p>
-      <h1 id="title">A world<br>within<span>.</span></h1>
-      <p class="chinese" lang="zh">内 在 的 世 界</p>
-      <p class="description">A place for things seen,<br>words kept, and thoughts still becoming.</p>
-      <p class="entry-note">Choose your way in, above.</p>
+      <p class="eyebrow">二〇二六 · 年度回望</p>
+      <h1 id="title">共生</h1>
+      <p class="theme-subtitle">与 AI 同在</p>
     </section>
-    <nav id="collection-nav" class="collection-nav" aria-label="Gallery collections" hidden>
-      <button data-focus="seen" aria-pressed="true">Photos</button><button data-focus="thought" aria-pressed="false">Thoughts</button><button data-focus="read" aria-pressed="false">Books</button>
+    <nav id="collection-nav" class="collection-nav" aria-label="展览内容" hidden>
+      <button data-focus="seen" aria-pressed="true">所见</button><button data-focus="thought" aria-pressed="false">所思</button><button data-focus="read" aria-pressed="false">所读</button>
     </nav>
     <div class="spatial-access" id="spatial-access" hidden>
-      <p id="collection-status" role="status" aria-live="polite"></p>
-      <div><button id="previous-item" aria-label="Previous photo">Previous</button><button id="next-item" aria-label="Next photo">Next</button><button id="detail-item">Open detail</button></div>
+      <p id="collection-status" class="sr-only" role="status" aria-live="polite"></p>
+      <div><button id="previous-item" aria-label="上一张照片">上一张</button><button id="next-item" aria-label="下一张照片">下一张</button><button id="detail-item">展开</button></div>
     </div>
-    <div class="location-label" id="location-label" aria-hidden="true"><span class="label-line"></span><span id="location-name">THE THRESHOLD</span></div>
     <footer class="bottom-bar">
-      <p class="instruction" id="instruction">Drag the space to look around <span>·</span> Browse directly on each display</p>
-      <nav class="viewpoints" aria-label="Scene viewpoints">
-        <button data-view="terrace" aria-pressed="true">Terrace</button>
-        <button data-view="gallery" aria-pressed="false">Gallery</button>
+      <nav class="viewpoints" aria-label="视角">
+        <button data-view="terrace" aria-pressed="true">全景</button>
+        <button data-view="gallery" aria-pressed="false">展厅</button>
       </nav>
-      <button class="help-button" id="help" aria-label="How to explore">?</button>
     </footer>
-    <p class="scene-status" id="scene-status" role="status">Preparing a quiet place…</p>
+    <p class="scene-status" id="scene-status" role="status">载入中…</p>
   </main>
   <section class="reading" id="reading" hidden aria-labelledby="reading-title">
-    <div class="reading-heading"><p class="eyebrow">2026 · A WORLD WITHIN</p><h2 id="reading-title">Room for what remains.</h2><p>Seventeen photographs. Nine books completed in 2026. Reflections are still taking shape.</p></div>
+    <div class="reading-heading"><p class="eyebrow">二〇二六</p><h2 id="reading-title">共生</h2><p>与 AI 同在</p></div>
     <div class="reading-grid">
-      <article aria-labelledby="photo-heading"><p class="eyebrow" id="photo-heading">所见 · PHOTOGRAPHY</p><canvas class="reading-panel" data-panel="seen" aria-label="2026 photographs"></canvas><div class="card-controls"><button data-step="seen" data-delta="-1" aria-label="Previous photo">Previous</button><button data-step="seen" data-delta="1" aria-label="Next photo">Next</button><button data-exhibit="seen">Open detail</button></div></article>
-      <article aria-labelledby="thought-heading"><p class="eyebrow" id="thought-heading">所思 · REFLECTION</p><h3>Still becoming.</h3><div class="reading-text" tabindex="0" aria-label="Scrollable placeholder reflection"></div><button class="text-detail" data-exhibit="thought">Open detail</button></article>
-      <article aria-labelledby="book-heading"><p class="eyebrow" id="book-heading">所读 · BOOKS</p><label class="book-picker-label" for="book-picker">Choose a book · 9 read</label><select id="book-picker" aria-label="Choose a book"></select><canvas class="reading-panel" data-panel="read" aria-label="2026 reading collection"></canvas><p id="book-caption" class="book-caption"></p><div class="card-controls"><button data-step="read" data-delta="-1" aria-label="Previous book">Previous</button><button data-step="read" data-delta="1" aria-label="Next book">Next</button><button data-exhibit="read">Open detail</button></div></article>
+      <article aria-labelledby="photo-heading"><p class="eyebrow" id="photo-heading">所见</p><canvas class="reading-panel" data-panel="seen" aria-label="2026 摄影"></canvas><div class="card-controls"><button data-step="seen" data-delta="-1" aria-label="上一张照片">上一张</button><button data-step="seen" data-delta="1" aria-label="下一张照片">下一张</button><button data-exhibit="seen">展开</button></div></article>
+      <article aria-labelledby="thought-heading"><p class="eyebrow" id="thought-heading">所思</p><h3>共生</h3><div class="reading-text" tabindex="0" aria-label="关于共生的思考"></div><button class="text-detail" data-exhibit="thought">展开</button></article>
+      <article aria-labelledby="book-heading"><p class="eyebrow" id="book-heading">所读</p><label class="book-picker-label sr-only" for="book-picker">书目</label><select id="book-picker" aria-label="书目"></select><canvas class="reading-panel" data-panel="read" aria-label="2026 阅读"></canvas><p id="book-caption" class="book-caption"></p><div class="card-controls"><button data-step="read" data-delta="-1" aria-label="上一本书">上一本</button><button data-step="read" data-delta="1" aria-label="下一本书">下一本</button><button data-exhibit="read">展开</button></div></article>
     </div>
-    <p class="reading-foot">An unfinished year. An open space. <span lang="zh">留白，待续。</span></p>
+    <p class="reading-foot">2026 · 共生</p>
   </section>
-  <dialog id="exhibit-dialog" aria-labelledby="exhibit-title"><button class="close" id="close-dialog" aria-label="Close exhibit">×</button><picture id="photo-detail" hidden><source id="photo-detail-source" type="image/webp"><img id="photo-detail-image" decoding="async" alt=""></picture><canvas class="dialog-art" id="dialog-art" aria-label="Selected exhibit"></canvas><div class="dialog-copy"><p class="eyebrow" id="exhibit-type"></p><h2 id="exhibit-title"></h2><p id="exhibit-copy"></p><dl id="book-metadata" class="book-metadata" hidden></dl><a id="book-link" class="book-link" target="_blank" rel="noopener noreferrer" hidden>View on Douban</a><p class="placeholder-label" id="exhibit-label">2026 COLLECTION · SPACE RESERVED</p></div></dialog>
-  <dialog id="help-dialog" aria-labelledby="help-title"><button class="close" id="close-help" aria-label="Close instructions">×</button><div class="help-copy"><p class="eyebrow">TAKE YOUR TIME</p><h2 id="help-title">A little room to wander.</h2><p>Choose Reading view (2D) or Enter gallery (3D) from the same menu above. In the gallery, choose Photos, Thoughts, or Books to move closer to a display.</p><p>Swipe left or right on a photo or book to browse. Scroll or swipe vertically on a reflection to read. The Previous / Next controls also work with a keyboard. Select Open detail, or tap the display, for a separate 2D reading window.</p><p>Drag the surrounding space to look around. Scroll on the space or pinch to zoom.</p><p>This is the first scene of the 2026 summary. The gallery contains seventeen photographs and nine books read in 2026. Reflections are still placeholders.</p><p class="placeholder-label">Immersive headset navigation is planned for a later stage.</p></div></dialog>
-  <noscript><style>.scene-status,.intro,.bottom-bar,.location-label{display:none}.reading[hidden]{display:block!important}</style><p class="no-script">This interactive collection needs JavaScript. The 2026 content is still being prepared.</p></noscript>
-  <script type="module" src="scene.js?v=2026-photos-1"></script>
+  <dialog id="exhibit-dialog" aria-labelledby="exhibit-title">
+    <button class="close" id="close-dialog" aria-label="关闭">×</button>
+    <picture id="photo-detail" hidden><source id="photo-detail-source" type="image/webp"><img id="photo-detail-image" decoding="async" alt=""></picture>
+    <canvas class="dialog-art" id="dialog-art" aria-label="作品"></canvas>
+    <div class="dialog-copy"><p class="eyebrow" id="exhibit-type"></p><h2 id="exhibit-title"></h2><p id="exhibit-copy"></p><dl id="book-metadata" class="book-metadata" hidden></dl><a id="book-link" class="book-link" target="_blank" rel="noopener noreferrer" hidden>豆瓣书目</a></div>
+  </dialog>
+  <noscript><p class="no-script">请启用 JavaScript 以浏览展厅。</p></noscript>
+  <script type="module" src="scene.js?v=2026-gongsheng-1"></script>
 </body>
 </html>

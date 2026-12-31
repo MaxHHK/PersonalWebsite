@@ -1,5 +1,5 @@
 // User-supplied 2026 photographs and reading collection; reflections remain placeholders.
-import { photos } from './photo-collection.js?v=2026-photos-1';
+import { photos } from './photo-collection.js?v=2026-gongsheng-1';
 export { photos };
 export const books = [
   {
@@ -156,17 +156,9 @@ export const books = [
     "color": "#687c80"
   }
 ];
-export const paragraphs = [
-  'This is a space for a reflection. The words here are a layout study, waiting for the thoughts of 2026.',
-  'A photograph, a passage, a moment: each will find a place within this world. The gallery leaves room for them to be seen without first opening a window.',
-  'Scroll this surface to move through the text. Its place in the architecture stays still while the words move past.',
-  'An observation may become a question. A question may remain open. This space can hold a short note or a longer essay, at the pace it asks to be read.',
-  'The full reflection will also be available in a separate reading window, with the same words and a little more room.',
-  'For now, the page remains unfinished. These paragraphs demonstrate the experience; they are not the annual reflection.',
-  '留白，待续。 Space for what is still becoming.'
-];
+export const paragraphs = ['当思考不再只属于人，我们如何理解自己的存在？', '待续。'];
 export const state = { seen: 0, read: 0, thought: 0 };
-export const types = { seen: '所见 · PHOTOGRAPHY', thought: '所思 · REFLECTION', read: '所读 · BOOKS' };
+export const types = { seen: '所见', thought: '所思', read: '所读' };
 const listeners = new Set();
 const photoImages = new Map();
 function photoImage(photo) {
@@ -191,14 +183,23 @@ export function change(key, delta) {
   for (const listener of listeners) listener(key);
 }
 export function selected(key) {
-  if (key === 'thought') return { title: 'Still becoming.', copy: paragraphs.join('\n\n') };
+  if (key === 'thought') return { title: '共生', copy: paragraphs.join('\n\n') };
   const item = key === 'seen' ? photos[state.seen] : books[state.read];
-  return { ...item, copy: key === 'seen' ? item.description : `${item.author} · ${item.releaseYear}\nCompleted ${item.finished}` };
+  return { ...item, copy: key === 'seen' ? '' : `${item.author} · ${item.releaseYear}\n读毕于 ${item.finished}` };
 }
-function wrap(text, width = 35) {
+function wrap(text, width = 28) {
+  const chinese = /[\u4e00-\u9fff]/.test(text);
+  const tokens = chinese ? [...text] : text.split(/\s+/);
+  const separator = chinese ? '' : ' ';
+  const limit = chinese ? 14 : width;
   const lines = []; let line = '';
-  for (const word of text.split(' ')) { if ((line + word).length > width && line) { lines.push(line.trim()); line = ''; } line += word + ' '; }
-  if (line) lines.push(line.trim()); return lines;
+  for (const token of tokens) {
+    const next = line ? line + separator + token : token;
+    if (line && next.length > limit) { lines.push(line); line = token; }
+    else line = next;
+  }
+  if (line) lines.push(line);
+  return lines;
 }
 function measuredWrap(g, text, maxWidth) {
   const tokens = /\s/.test(text) ? text.split(/\s+/) : [...text];
@@ -221,7 +222,7 @@ export function drawPanel(canvas, key) {
   g.fillStyle = '#f1f0e7'; g.fillRect(0, 0, 768, 960);
   g.fillStyle = '#4c6466'; g.font = '23px -apple-system, Helvetica, sans-serif';
   g.fillText(types[key], 45, 57);
-  g.fillStyle = '#81918d'; g.font = '18px Helvetica, sans-serif'; g.fillText(key === 'read' ? `2026 · ${books.length} BOOKS READ` : key === 'seen' ? `2026 · ${photos.length} PHOTOGRAPHS` : '2026 · PLACEHOLDER', 45, 91);
+  g.fillStyle = '#81918d'; g.font = '18px Helvetica, sans-serif'; g.fillText('2026', 45, 91);
   if (key === 'seen') {
     const photo = photos[state.seen];
     const record = photoImage(photo);
@@ -236,9 +237,7 @@ export function drawPanel(canvas, key) {
       g.fillStyle = '#607b79'; g.font = '28px -apple-system, sans-serif';
       g.fillText(record.failed ? '照片暂时无法载入' : '正在载入照片…', 245, 430);
     }
-    g.fillStyle = '#304d52'; g.font = '40px -apple-system, "PingFang SC", sans-serif'; g.fillText(photo.title, 45, 775);
-    g.fillStyle = '#607b79'; g.font = '28px -apple-system, "PingFang SC", sans-serif';
-    measuredWrap(g, photo.description, 665).slice(0, 2).forEach((line, i) => g.fillText(line, 45, 820 + i * 34));
+    g.fillStyle = '#304d52'; g.font = '40px -apple-system, "PingFang SC", sans-serif'; g.fillText(photo.title, 45, 795);
   } else if (key === 'read') {
     // Original typographic cards represent the books; no jacket images are reproduced.
     const previous = books[(state.read + books.length - 1) % books.length];
@@ -247,7 +246,7 @@ export function drawPanel(canvas, key) {
     g.fillStyle = next.color; g.fillRect(658, 220, 90, 400); g.globalAlpha = 1;
     g.fillStyle = item.color; g.fillRect(147, 155, 474, 540);
     g.fillStyle = '#ffffff16'; g.fillRect(157, 155, 6, 540);
-    g.fillStyle = '#eaeade'; g.font = '20px Helvetica, sans-serif'; g.fillText('THE READING COLLECTION', 185, 218);
+    g.fillStyle = '#eaeade'; g.font = '20px Helvetica, sans-serif'; g.fillText('所读 · 二〇二六', 185, 218);
     let size = 52, lines;
     do { g.font = `${size}px Georgia, "Songti SC", serif`; lines = measuredWrap(g, item.title, 390); if (lines.length <= 5 || size <= 34) break; size -= 2; } while (true);
     const lineHeight = size * 1.3;
@@ -255,22 +254,19 @@ export function drawPanel(canvas, key) {
     lines.forEach((line, i) => g.fillText(line, 185, startY + i * lineHeight));
     g.font = '27px -apple-system, Helvetica, sans-serif';
     measuredWrap(g, item.author, 390).forEach((line,i) => g.fillText(line, 185, 580 + i * 35));
-    g.font = '23px Helvetica, sans-serif'; g.fillText(`${item.releaseYear} · ${item.language}`, 185, 650);
+    g.font = '23px Helvetica, sans-serif'; g.fillText(`${item.releaseYear} · ${item.language === 'ZH' ? '中文' : '英文'}`, 185, 650);
     g.fillStyle = '#304d52'; g.font = '25px -apple-system, Helvetica, sans-serif';
-    g.fillText(`Completed ${item.finished}`, 45, 758);
+    g.fillText(`读毕于 ${item.finished}`, 45, 758);
     g.fillStyle = '#6c817e'; g.font = '23px Helvetica, sans-serif';
-    g.fillText(`${item.wordCount.toLocaleString('en-US')} words · ${item.duration}`, 45, 802);
-    g.fillText('Swipe to browse the shelf', 45, 838);
+    g.fillText(`${item.wordCount.toLocaleString('zh-CN')} 字 · ${item.duration.replace('d', ' 天')}`, 45, 802);
   } else {
-    g.fillStyle = '#304d52'; g.font = '48px Georgia, serif'; g.fillText(item.title, 45, 162);
+    g.fillStyle = '#304d52'; g.font = '48px "Songti SC", serif'; g.fillText(item.title, 45, 162);
     g.save(); g.beginPath(); g.rect(45, 204, 654, 570); g.clip();
     g.font = '42px Helvetica, sans-serif';
     textLines.forEach((line, i) => { const y = 235 + i * 58 - state.thought; if (y > 175 && y < 820) g.fillText(line, 45, y); });
     g.restore();
     const limit = textLimit(); g.fillStyle = '#d5dbd2'; g.fillRect(722, 204, 3, 570);
     g.fillStyle = '#637e79'; g.fillRect(720, 204 + (limit ? state.thought / limit : 0) * 480, 7, 90);
-    g.fillStyle = '#6c817e'; g.font = '22px Helvetica, sans-serif';
-    g.fillText('Scroll or swipe vertically to read', 45, 828);
   }
   g.fillStyle = '#d6ddd5'; g.fillRect(25, 865, 718, 1);
   g.fillStyle = '#3d595b'; g.font = '26px Helvetica, sans-serif';
@@ -278,6 +274,6 @@ export function drawPanel(canvas, key) {
     g.fillText('‹', 52, 920); g.fillText('›', 262, 920);
     g.font = '22px Helvetica, sans-serif'; g.fillText(`${String(state[key] + 1).padStart(2, '0')} / ${String(key === 'read' ? books.length : photos.length).padStart(2, '0')}`, 114, 919);
   } else { g.fillText('↑', 50, 920); g.fillText('↓', 250, 920); }
-  g.font = '24px Helvetica, sans-serif'; g.fillText('Open detail  ⊕', 493, 919);
+  g.font = '24px Helvetica, sans-serif'; g.fillText('展开', 610, 919);
   return canvas;
 }

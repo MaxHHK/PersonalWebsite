@@ -45,15 +45,15 @@ def write_json(path, value):
     write_text(path, json.dumps(value, ensure_ascii=False, indent=2) + '\n')
 
 
-def discover():
+def discover(include_new=True):
     """Append newly supplied sources; existing IDs and manual order remain stable."""
     entries = read_json(CATALOG, [])
     known = {entry['source'] for entry in entries}
     last_id = max((int(e['id'].split('-')[-1]) for e in entries), default=0)
-    for source in sorted(SOURCE.iterdir(), key=lambda p: p.name.casefold()):
+    for source in (sorted(SOURCE.iterdir(), key=lambda p: p.name.casefold()) if include_new else []):
         if source.is_file() and source.suffix.lower() in EXTENSIONS and source.name not in known:
             last_id += 1
-            entries.append({'id': f'photo-{last_id:03d}', 'source': source.name, 'title': '', 'description': ''})
+            entries.append({'id': f'photo-{last_id:03d}', 'source': source.name, 'title': ''})
     ids = [entry['id'] for entry in entries]
     if len(ids) != len(set(ids)):
         raise ValueError('Duplicate photo IDs in catalog.json')
@@ -112,21 +112,29 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--force', action='store_true', help='Rebuild every rendition')
     parser.add_argument('--check', action='store_true', help='Verify every generated rendition after processing')
+    parser.add_argument('--catalog-only', action='store_true', help='Update titles and order from existing renditions, without originals or new-file discovery')
     args = parser.parse_args()
     OUTPUT.mkdir(parents=True, exist_ok=True)
-    entries = discover()
+    entries = discover(include_new=not args.catalog_only)
     cache = read_json(CACHE, {})
+    existing = {r['id']: r for r in read_json(OUTPUT / 'manifest.json', [])}
     records = []
     for entry in entries:
         source = SOURCE / entry['source']
-        if not source.is_file():
-            raise FileNotFoundError(f'Original is missing: {source}')
-        digest = hashlib.sha256(source.read_bytes()).hexdigest()
         previous = cache.get(entry['id'], {})
-        valid = previous.get('digest') == digest and previous.get('recipe') == RECIPE
-        variants = previous.get('variants', [])
-        valid = valid and len(variants) == len(SIZES) and all((ROOT / v[k]).is_file() for v in variants for k in ('jpeg', 'webp'))
-        if args.force or not valid:
+        if args.catalog_only:
+            variants = existing.get(entry['id'], {}).get('variants', [])
+            valid = len(variants) == len(SIZES) and all((ROOT / v[k]).is_file() for v in variants for k in ('jpeg', 'webp'))
+            if not valid:
+                raise FileNotFoundError(f"Prepared renditions are missing for {entry['id']}; rebuild from the original.")
+        else:
+            if not source.is_file():
+                raise FileNotFoundError(f'Original is missing: {source}')
+            digest = hashlib.sha256(source.read_bytes()).hexdigest()
+            valid = previous.get('digest') == digest and previous.get('recipe') == RECIPE
+            variants = previous.get('variants', [])
+            valid = valid and len(variants) == len(SIZES) and all((ROOT / v[k]).is_file() for v in variants for k in ('jpeg', 'webp'))
+        if not args.catalog_only and (args.force or not valid):
             image = load_srgb(source)
             variants = []
             for edge in SIZES:
@@ -154,9 +162,8 @@ def main():
         else:
             print(f"Unchanged {entry['id']}", flush=True)
         title = entry.get('title', '').strip() or entry['id']
-        description = entry.get('description', '').strip()
         display = variants[1]
-        records.append({'id': entry['id'], 'title': title, 'description': description, 'alt': description or title,
+        records.append({'id': entry['id'], 'title': title, 'alt': title,
                         'src': display['webp'], 'fallback': display['jpeg'], 'width': display['width'], 'height': display['height'],
                         'variants': variants})
     # Only safe presentation metadata reaches the browser; no source EXIF is published.

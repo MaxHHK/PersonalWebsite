@@ -1,5 +1,5 @@
 import * as THREE from './vendor/three.module.js';
-import { state, types, paragraphs, books, photos, change, selected, subscribe, drawPanel, scrollProgress } from './content.js?v=2026-photos-1';
+import { state, types, paragraphs, books, photos, change, selected, subscribe, drawPanel } from './content.js?v=2026-gongsheng-1';
 
 const $ = (selector) => document.querySelector(selector);
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -8,6 +8,7 @@ function openExhibit(key) {
   $('#exhibit-type').textContent = types[key];
   $('#exhibit-title').textContent = entry.title;
   $('#exhibit-copy').textContent = entry.copy;
+  $('#exhibit-copy').hidden = key === 'seen';
   $('#dialog-art').hidden = key === 'seen';
   $('#photo-detail').hidden = key !== 'seen';
   if (key === 'seen') {
@@ -18,17 +19,18 @@ function openExhibit(key) {
     image.sizes = source.sizes; image.src = entry.fallback; image.alt = entry.alt;
     image.width = entry.width; image.height = entry.height;
   } else drawPanel($('#dialog-art'), key);
-  $('#exhibit-label').textContent = key === 'read' ? '2026 COLLECTION · COMPLETED READING' : key === 'seen' ? `2026 COLLECTION · ${entry.id.toUpperCase()}` : '2026 COLLECTION · SPACE RESERVED';
   const metadata = $('#book-metadata'); metadata.replaceChildren(); metadata.hidden = key !== 'read';
   const link = $('#book-link'); link.hidden = key !== 'read' || !entry.url;
   link.removeAttribute('href');
   if (key === 'read') {
+    const countries = { German: '德国', UK: '英国', 中: '中国', 法: '法国', 俄: '俄罗斯' };
+    const genres = { 'Philosophy-Education': '哲学 · 教育', Dictionary: '词汇', 'Science fiction, Dystopian Fiction': '科幻 · 反乌托邦' };
     const fields = [
-      ['Author', entry.author], ['Country of author', entry.authorCountry],
-      ['Language', entry.language], ['Word count', entry.wordCount.toLocaleString('en-US')],
-      ['Started', entry.started], ['Finished', entry.finished], ['Duration', entry.duration],
-      ['Release year', entry.releaseYear], ['ISBN', entry.isbn || 'Not provided'],
-      ['Type', entry.genre], ['Status', entry.status === 'Y' ? 'Completed (Y)' : entry.status], ['Note', entry.note]
+      ['作者', entry.author], ['国别', countries[entry.authorCountry] || entry.authorCountry],
+      ['语言', entry.language === 'ZH' ? '中文' : '英文'], ['字数', entry.wordCount.toLocaleString('zh-CN')],
+      ['开始', entry.started], ['读毕', entry.finished], ['历时', entry.duration.replace('d', ' 天')],
+      ['出版', entry.releaseYear], ['ISBN', entry.isbn || '未提供'],
+      ['类别', genres[entry.genre] || entry.genre], ['状态', entry.status === 'Y' ? '已读' : entry.status], ['备注', entry.note]
     ];
     for (const [label, value] of fields) {
       const term = document.createElement('dt'); term.textContent = label;
@@ -46,9 +48,9 @@ function refreshReading(key) {
   const panel = document.querySelector(`[data-panel="${key}"]`);
   if (key === 'read') {
     $('#book-picker').value = String(state.read);
-    $('#book-caption').textContent = `${selected(key).author} · ${selected(key).releaseYear} · Completed ${selected(key).finished}`;
+    $('#book-caption').textContent = `${selected(key).author} · ${selected(key).releaseYear} · 读毕于 ${selected(key).finished}`;
   }
-  if (panel) { drawPanel(panel, key); panel.setAttribute('aria-label', key === 'read' ? `${selected(key).title}, ${selected(key).author}, book ${state.read + 1} of ${books.length}` : `${selected(key).title}。${selected(key).description} 照片 ${state.seen + 1} / ${photos.length}`); }
+  if (panel) { drawPanel(panel, key); panel.setAttribute('aria-label', key === 'read' ? `${selected(key).title}, ${selected(key).author}, 第 ${state.read + 1} 本，共 ${books.length} 本` : `${selected(key).title}，照片 ${state.seen + 1} / ${photos.length}`); }
 }
 books.forEach((book, i) => {
   const option = document.createElement('option'); option.value = String(i); option.textContent = book.title;
@@ -57,8 +59,6 @@ books.forEach((book, i) => {
 $('#book-picker').onchange = event => change('read', Number(event.target.value) - state.read);
 subscribe(refreshReading); refreshReading('seen'); refreshReading('read');
 $('#close-dialog').onclick = () => $('#exhibit-dialog').close();
-$('#help').onclick = () => $('#help-dialog').showModal();
-$('#close-help').onclick = () => $('#help-dialog').close();
 for (const dialog of document.querySelectorAll('dialog')) dialog.addEventListener('click', (event) => { if (event.target === dialog) { const rect = dialog.getBoundingClientRect(); if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dialog.close(); } });
 let reading = false;
 let worldAvailable = false;
@@ -74,9 +74,9 @@ $('#read-toggle').onclick = () => setMode('reading');
 try { buildWorld(); worldAvailable = true; } catch (error) {
   console.error('Unable to create spatial scene:', error);
   $('#gallery-toggle').disabled = true;
-  $('#gallery-toggle').title = '3D is unavailable on this device';
+  $('#gallery-toggle').title = '此设备暂不支持三维展厅';
   setMode('reading');
-  $('#scene-status').textContent = 'The spatial view is unavailable. Reading view is available.';
+  $('#scene-status').textContent = '三维展厅暂不可用，已切换至阅读。';
 }
 // Keep the reading experience available when WebGL cannot initialise.
 if (!worldAvailable) $('#gallery-toggle').setAttribute('aria-disabled', 'true');
@@ -91,7 +91,7 @@ function buildWorld() {
   renderer.toneMappingExposure = 1.18;
   host.appendChild(renderer.domElement);
   const canvas = renderer.domElement;
-  canvas.setAttribute('aria-label', '3D terrace. Drag to look around; use the viewpoint buttons or Reading view for keyboard access.');
+  canvas.setAttribute('aria-label', '共生，2026 三维展厅');
   const scene = new THREE.Scene();
   scene.fog = new THREE.Fog('#c4d5d5', 45, 180);
   const camera = new THREE.PerspectiveCamera(40, 1, .1, 600);
@@ -176,8 +176,8 @@ function buildWorld() {
   });
 
   const views={
-    terrace:{position:[22,12,25],target:[0,1,-1],label:'THE THRESHOLD'},
-    gallery:{position:[1.4,3.2,12],target:[1.4,2.7,-4.7],label:'THE GALLERY · 所见 · 所思 · 所读'}
+    terrace:{position:[22,12,25],target:[0,1,-1]},
+    gallery:{position:[1.4,3.2,12],target:[1.4,2.7,-4.7]}
   };
   let currentView='terrace', focused='seen', yaw=0,pitch=0,zoom=1;
   const position=new THREE.Vector3(),target=new THREE.Vector3(),desiredPosition=new THREE.Vector3(),desiredTarget=new THREE.Vector3();
@@ -190,7 +190,6 @@ function buildWorld() {
     $('#gallery-toggle').setAttribute('aria-pressed', String(name === 'gallery' && !reading));
     updateCollectionStatus();
     for(const button of document.querySelectorAll('[data-view]'))button.setAttribute('aria-pressed',String(button.dataset.view===name));
-    $('#location-name').textContent=views[name].label;
     frameCamera();
     if(instant){setDesired();position.copy(desiredPosition);target.copy(desiredTarget);}
     invalidate();
@@ -213,20 +212,19 @@ function buildWorld() {
     selectView('gallery');
   };
   function updateCollectionStatus(){
-    const text = focused === 'thought' ? `Reflection · ${scrollProgress()}% · layout study` : (focused === 'read' ? `${selected(focused).author} · ${state.read + 1} of ${books.length}` : `${selected(focused).title} · ${state.seen + 1} / ${photos.length}`);
+    const text = focused === 'thought' ? '所思 · 共生' : (focused === 'read' ? `${selected(focused).author} · ${state.read + 1} / ${books.length}` : `${selected(focused).title} · ${state.seen + 1} / ${photos.length}`);
     $('#collection-status').textContent=text;
-    $('#previous-item').textContent=focused==='thought'?'Scroll up':'Previous';
-    $('#next-item').textContent=focused==='thought'?'Scroll down':'Next';
-    $('#previous-item').setAttribute('aria-label',focused==='thought'?'Scroll reflection up':`Previous ${focused==='seen'?'photo':'book'}`);
-    $('#next-item').setAttribute('aria-label',focused==='thought'?'Scroll reflection down':`Next ${focused==='seen'?'photo':'book'}`);
-    $('#instruction').textContent=currentView==='gallery' ? (focused==='thought'?'Scroll the text to read · Drag the space to look around':'Swipe the display left or right · Drag the space to look around') : 'Drag the space to look around · Browse directly on each display';
+    $('#previous-item').textContent=focused==='thought'?'向上':focused==='seen'?'上一张':'上一本';
+    $('#next-item').textContent=focused==='thought'?'向下':focused==='seen'?'下一张':'下一本';
+    $('#previous-item').setAttribute('aria-label',focused==='thought'?'向上阅读':focused==='seen'?'上一张照片':'上一本书');
+    $('#next-item').setAttribute('aria-label',focused==='thought'?'向下阅读':focused==='seen'?'下一张照片':'下一本书');
   }
   $('#previous-item').onclick=()=>change(focused,focused==='thought'?-240:-1);
   $('#next-item').onclick=()=>change(focused,focused==='thought'?240:1);
   $('#detail-item').onclick=()=>openExhibit(focused);
   let dusk=false;
   $('#light-toggle').onclick=()=>{
-    dusk=!dusk;document.body.classList.toggle('dusk',dusk);$('#light-toggle').setAttribute('aria-pressed',String(dusk));$('#light-toggle').textContent=dusk?'Daylight':'Dusk';
+    dusk=!dusk;document.body.classList.toggle('dusk',dusk);$('#light-toggle').setAttribute('aria-pressed',String(dusk));$('#light-toggle').textContent=dusk?'日光':'暮色';
     skyMaterial.uniforms.topColor.value.set(dusk?'#182d4a':'#98bac7');skyMaterial.uniforms.horizonColor.value.set(dusk?'#c39486':'#f3e6d3');
     waterMaterial.uniforms.deep.value.set(dusk?'#304d61':'#789da5');waterMaterial.uniforms.light.value.set(dusk?'#927f80':'#bacac5');
     scene.fog.color.set(dusk?'#6c7281':'#c4d5d5');hemi.intensity=dusk?1.15:2.7;sun.intensity=dusk?1.5:3.2;sun.color.set(dusk?'#ffd0a0':'#fff0d3');sun.position.y=dusk?8:26;renderer.toneMappingExposure=dusk?.95:1.18;invalidate();
@@ -306,7 +304,7 @@ function buildWorld() {
     $('#spatial-access').hidden = reading || currentView !== 'gallery';
     if(!reading){resize();invalidate();}
   });
-  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();$('#scene-status').textContent='The spatial view paused. Reading view is still available.';});
+  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();$('#scene-status').textContent='展厅已暂停，可切换至阅读。';});
   canvas.addEventListener('webglcontextrestored',()=>{$('#scene-status').textContent='';invalidate();});
   selectView('terrace',true);resize();
   $('#scene-status').textContent='';
