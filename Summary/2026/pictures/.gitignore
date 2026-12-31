@@ -1,0 +1,6 @@
+# Keep full-resolution originals and their embedded metadata local.
+/*
+!/.gitignore
+!/catalog.json
+!/web/
+/web/.processing-cache.json

@@ -1,5 +1,5 @@
 import * as THREE from './vendor/three.module.js';
-import { state, types, paragraphs, change, selected, subscribe, drawPanel, scrollProgress } from './content.js';
+import { state, types, paragraphs, books, photos, change, selected, subscribe, drawPanel, scrollProgress } from './content.js?v=2026-photos-1';
 
 const $ = (selector) => document.querySelector(selector);
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -8,7 +8,35 @@ function openExhibit(key) {
   $('#exhibit-type').textContent = types[key];
   $('#exhibit-title').textContent = entry.title;
   $('#exhibit-copy').textContent = entry.copy;
-  drawPanel($('#dialog-art'), key);
+  $('#dialog-art').hidden = key === 'seen';
+  $('#photo-detail').hidden = key !== 'seen';
+  if (key === 'seen') {
+    const source = $('#photo-detail-source'), image = $('#photo-detail-image');
+    source.srcset = entry.variants.map(v => `${v.webp} ${v.width}w`).join(', ');
+    source.sizes = '(max-width: 800px) 90vw, 790px';
+    image.srcset = entry.variants.map(v => `${v.jpeg} ${v.width}w`).join(', ');
+    image.sizes = source.sizes; image.src = entry.fallback; image.alt = entry.alt;
+    image.width = entry.width; image.height = entry.height;
+  } else drawPanel($('#dialog-art'), key);
+  $('#exhibit-label').textContent = key === 'read' ? '2026 COLLECTION · COMPLETED READING' : key === 'seen' ? `2026 COLLECTION · ${entry.id.toUpperCase()}` : '2026 COLLECTION · SPACE RESERVED';
+  const metadata = $('#book-metadata'); metadata.replaceChildren(); metadata.hidden = key !== 'read';
+  const link = $('#book-link'); link.hidden = key !== 'read' || !entry.url;
+  link.removeAttribute('href');
+  if (key === 'read') {
+    const fields = [
+      ['Author', entry.author], ['Country of author', entry.authorCountry],
+      ['Language', entry.language], ['Word count', entry.wordCount.toLocaleString('en-US')],
+      ['Started', entry.started], ['Finished', entry.finished], ['Duration', entry.duration],
+      ['Release year', entry.releaseYear], ['ISBN', entry.isbn || 'Not provided'],
+      ['Type', entry.genre], ['Status', entry.status === 'Y' ? 'Completed (Y)' : entry.status], ['Note', entry.note]
+    ];
+    for (const [label, value] of fields) {
+      const term = document.createElement('dt'); term.textContent = label;
+      const definition = document.createElement('dd'); definition.textContent = value;
+      metadata.append(term, definition);
+    }
+    if (entry.url) link.href = entry.url;
+  }
   $('#exhibit-dialog').showModal();
 }
 for (const button of document.querySelectorAll('[data-exhibit]')) button.addEventListener('click', () => openExhibit(button.dataset.exhibit));
@@ -16,8 +44,17 @@ for (const button of document.querySelectorAll('[data-step]')) button.addEventLi
 for (const paragraph of paragraphs) { const p = document.createElement('p'); p.textContent = paragraph; $('.reading-text').appendChild(p); }
 function refreshReading(key) {
   const panel = document.querySelector(`[data-panel="${key}"]`);
-  if (panel) { drawPanel(panel, key); panel.setAttribute('aria-label', `${selected(key).title}, placeholder ${state[key] + 1} of 3`); }
+  if (key === 'read') {
+    $('#book-picker').value = String(state.read);
+    $('#book-caption').textContent = `${selected(key).author} · ${selected(key).releaseYear} · Completed ${selected(key).finished}`;
+  }
+  if (panel) { drawPanel(panel, key); panel.setAttribute('aria-label', key === 'read' ? `${selected(key).title}, ${selected(key).author}, book ${state.read + 1} of ${books.length}` : `${selected(key).title}。${selected(key).description} 照片 ${state.seen + 1} / ${photos.length}`); }
 }
+books.forEach((book, i) => {
+  const option = document.createElement('option'); option.value = String(i); option.textContent = book.title;
+  $('#book-picker').appendChild(option);
+});
+$('#book-picker').onchange = event => change('read', Number(event.target.value) - state.read);
 subscribe(refreshReading); refreshReading('seen'); refreshReading('read');
 $('#close-dialog').onclick = () => $('#exhibit-dialog').close();
 $('#help').onclick = () => $('#help-dialog').showModal();
@@ -58,7 +95,7 @@ function buildWorld() {
   const scene = new THREE.Scene();
   scene.fog = new THREE.Fog('#c4d5d5', 45, 180);
   const camera = new THREE.PerspectiveCamera(40, 1, .1, 600);
-  const hemi = new THREE.HemisphereLight('#e5f3ff', '#9b9780', 2.7);
+  const hemi = new THREE.HemisphereLight('#e5f3ff', '#a8b6b7', 2.7);
   scene.add(hemi);
   const sun = new THREE.DirectionalLight('#fff0d3', 3.2);
   sun.position.set(-18, 26, 8);
@@ -89,45 +126,36 @@ function buildWorld() {
   });
   const water = new THREE.Mesh(new THREE.PlaneGeometry(420, 420), waterMaterial);
   water.rotation.x = -Math.PI / 2; water.position.y = -.28; scene.add(water);
-  const stone = new THREE.MeshStandardMaterial({ color: '#e1dfd2', roughness: .87 });
-  const white = new THREE.MeshStandardMaterial({ color: '#eeeee4', roughness: .72 });
-  const dark = new THREE.MeshStandardMaterial({ color: '#5b6865', roughness: .7 });
-  function box(w, h, d, x, y, z, material = stone) {
-    const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
-    mesh.position.set(x,y,z); mesh.castShadow = true; mesh.receiveShadow = true; scene.add(mesh); return mesh;
+  const stone = new THREE.MeshStandardMaterial({ color: '#dfe3df', roughness: .82 });
+  const porcelain = new THREE.MeshStandardMaterial({ color: '#eef0eb', roughness: .68 });
+  const recessedStone = new THREE.MeshStandardMaterial({ color: '#b6c1bd', roughness: .9 });
+  const mount = new THREE.MeshStandardMaterial({ color: '#e8ece7', roughness: .54 });
+  function slab(w, h, d, x, y, z, material = stone, edge = .025) {
+    // A small edge radius catches light without adding ornamental geometry.
+    const r = Math.min(edge, w / 8, h / 8, d / 8);
+    const shape = new THREE.Shape();
+    const hw = w / 2 - r, hh = h / 2 - r;
+    shape.moveTo(-hw, -hh); shape.lineTo(hw, -hh);
+    shape.lineTo(hw, hh); shape.lineTo(-hw, hh); shape.closePath();
+    const geometry = new THREE.ExtrudeGeometry(shape, {
+      depth: d - 2 * r, bevelEnabled: true, bevelThickness: r,
+      bevelSize: r, bevelSegments: 3, steps: 1, curveSegments: 1
+    });
+    geometry.center();
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.position.set(x, y, z);
+    mesh.castShadow = true; mesh.receiveShadow = true;
+    scene.add(mesh); return mesh;
   }
-  // A low platform, descending steps, and a long open colonnade.
-  box(20,.65,13,0,.03,0);
-  box(13,.19,1.0,-1,-.11,7);
-  box(12,.13,1.0,-1,-.19,7.9);
-  box(15,.42,7,2,.55,-2);
-  box(15.5,.25,7.5,2,5.65,-2,white);
-  for (const x of [-5, -1.5, 2, 5.5, 9]) {
-    box(.24,4.85,.28,x,3.1,-5.15,white);
-    if (x === -5 || x === 9) box(.24,4.85,.28,x,3.1,1.15,white);
-  }
-  box(14.6,3.6,.15,2,2.7,-5.05,white);
-  // Bench and a contemplative circular sculpture.
-  box(3.1,.18,.7,-5,1.05,3.5);
-  box(.18,.68,.65,-6.25,.63,3.5);box(.18,.68,.65,-3.75,.63,3.5);
-  box(2,.3,2,-7,.55,-2);
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(1.04,.055,16,96), dark);
-  ring.position.set(-7,1.88,-2); ring.rotation.y = .28; ring.castShadow=true; scene.add(ring);
-  // Fine joints articulate the terrace without a visible texture dependency.
-  const joint = new THREE.MeshStandardMaterial({ color:'#c5c7bd', roughness:1 });
-  for (let x=-8;x<=8;x+=2) box(.012,.002,12.8,x,.357,0,joint);
-  for (let z=-6;z<=6;z+=2) box(19.8,.002,.012,0,.358,z,joint);
-  // One sculptural olive tree, made from low-cost geometry.
-  const planter = new THREE.Mesh(new THREE.CylinderGeometry(.64,.5,.85,40),stone);
-  planter.position.set(8.1,.78,3.6);planter.castShadow=true;scene.add(planter);
-  const trunkMaterial = new THREE.MeshStandardMaterial({color:'#766c59',roughness:1});
-  const foliageMaterial = new THREE.MeshStandardMaterial({color:'#8c9a7d',roughness:1,flatShading:true});
-  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(.045,.09,2.1,8),trunkMaterial);
-  trunk.position.set(8.1,2,3.6);trunk.rotation.z=.13;trunk.castShadow=true;scene.add(trunk);
-  for(let i=0;i<11;i++){
-    const angle=i*2.4;
-    const leaf=new THREE.Mesh(new THREE.IcosahedronGeometry(.55+(i%3)*.12,1),foliageMaterial);
-    leaf.scale.set(1.05,.65,.9);leaf.position.set(8+Math.cos(angle)*.6,2.8+Math.sin(i*1.7)*.4,3.6+Math.sin(angle)*.53);leaf.castShadow=true;scene.add(leaf);
+  // One architectural gesture: a fine canopy over an uninterrupted display wall.
+  // Recessed side blades carry the roof and leave every exhibit unobstructed.
+  slab(17.6, .25, 10.8, 1.45, -.08, .1, recessedStone);
+  slab(18.4, .28, 11.6, 1.45, .19, .1);
+  slab(9, .12, 1.15, 1.45, .03, 6.3);
+  slab(15, .16, 7, 1.45, 5.03, -1.8, porcelain);
+  slab(14.55, 4.64, .22, 1.45, 2.65, -5.05, porcelain);
+  for (const x of [-5.82, 8.72]) {
+    slab(.16, 4.64, 2.25, x, 2.65, -4, porcelain);
   }
   const selectable=[];
   const panelCanvases = {}, panelTextures = {};
@@ -142,17 +170,14 @@ function buildWorld() {
   subscribe(key => { drawPanel(panelCanvases[key], key); panelTextures[key].needsUpdate = true; updateCollectionStatus(); invalidate(); });
   ['seen','thought','read'].forEach((key,i)=>{
     const x=-2.8+i*4.25;
-    box(2.63,3.24,.12,x,2.98,-4.86,dark);
-    box(2.51,3.12,.13,x,2.98,-4.78,white);
+    slab(2.40, 2.98, .06, x, 2.98, -4.77, mount, .012);
     const mesh=new THREE.Mesh(new THREE.PlaneGeometry(2.34,2.92),new THREE.MeshBasicMaterial({map:artTexture(key),toneMapped:false}));
     mesh.position.set(x,2.98,-4.7);mesh.userData.exhibit=key;scene.add(mesh);selectable.push(mesh);
-    box(.45,.035,.03,x,1.15,-4.7,dark);
   });
 
   const views={
     terrace:{position:[22,12,25],target:[0,1,-1],label:'THE THRESHOLD'},
-    gallery:{position:[1.4,3.2,12],target:[1.4,2.7,-4.7],label:'THE GALLERY · 所见 · 所思 · 所读'},
-    horizon:{position:[-7,2.4,5.6],target:[-22,1,-30],label:'THE HORIZON · 未竟'}
+    gallery:{position:[1.4,3.2,12],target:[1.4,2.7,-4.7],label:'THE GALLERY · 所见 · 所思 · 所读'}
   };
   let currentView='terrace', focused='seen', yaw=0,pitch=0,zoom=1;
   const position=new THREE.Vector3(),target=new THREE.Vector3(),desiredPosition=new THREE.Vector3(),desiredTarget=new THREE.Vector3();
@@ -188,7 +213,7 @@ function buildWorld() {
     selectView('gallery');
   };
   function updateCollectionStatus(){
-    const text = focused === 'thought' ? `Reflection · ${scrollProgress()}% · layout study` : `${selected(focused).title} · ${state[focused]+1} of 3 · placeholder`;
+    const text = focused === 'thought' ? `Reflection · ${scrollProgress()}% · layout study` : (focused === 'read' ? `${selected(focused).author} · ${state.read + 1} of ${books.length}` : `${selected(focused).title} · ${state.seen + 1} / ${photos.length}`);
     $('#collection-status').textContent=text;
     $('#previous-item').textContent=focused==='thought'?'Scroll up':'Previous';
     $('#next-item').textContent=focused==='thought'?'Scroll down':'Next';

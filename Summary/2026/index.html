@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#e5e9e8">
   <meta name="description" content="2026 · A World Within. A quiet place for things seen, read, and thought.">
   <title>2026 · A World Within — Haokai Hong</title>
-  <link rel="stylesheet" href="scene.css">
+  <link rel="stylesheet" href="scene.css?v=2026-photos-1">
 </head>
 <body>
   <main id="experience">
@@ -39,24 +39,23 @@
       <nav class="viewpoints" aria-label="Scene viewpoints">
         <button data-view="terrace" aria-pressed="true">Terrace</button>
         <button data-view="gallery" aria-pressed="false">Gallery</button>
-        <button data-view="horizon" aria-pressed="false">Horizon</button>
       </nav>
       <button class="help-button" id="help" aria-label="How to explore">?</button>
     </footer>
     <p class="scene-status" id="scene-status" role="status">Preparing a quiet place…</p>
   </main>
   <section class="reading" id="reading" hidden aria-labelledby="reading-title">
-    <div class="reading-heading"><p class="eyebrow">2026 · A WORLD WITHIN</p><h2 id="reading-title">Room for what remains.</h2><p>This world is taking shape. Its photographs, reflections, and reading notes will arrive here.</p></div>
+    <div class="reading-heading"><p class="eyebrow">2026 · A WORLD WITHIN</p><h2 id="reading-title">Room for what remains.</h2><p>Seventeen photographs. Nine books completed in 2026. Reflections are still taking shape.</p></div>
     <div class="reading-grid">
-      <article aria-labelledby="photo-heading"><p class="eyebrow" id="photo-heading">所见 · PHOTOGRAPHY</p><canvas class="reading-panel" data-panel="seen" aria-label="Placeholder photograph"></canvas><div class="card-controls"><button data-step="seen" data-delta="-1" aria-label="Previous photo">Previous</button><button data-step="seen" data-delta="1" aria-label="Next photo">Next</button><button data-exhibit="seen">Open detail</button></div></article>
+      <article aria-labelledby="photo-heading"><p class="eyebrow" id="photo-heading">所见 · PHOTOGRAPHY</p><canvas class="reading-panel" data-panel="seen" aria-label="2026 photographs"></canvas><div class="card-controls"><button data-step="seen" data-delta="-1" aria-label="Previous photo">Previous</button><button data-step="seen" data-delta="1" aria-label="Next photo">Next</button><button data-exhibit="seen">Open detail</button></div></article>
       <article aria-labelledby="thought-heading"><p class="eyebrow" id="thought-heading">所思 · REFLECTION</p><h3>Still becoming.</h3><div class="reading-text" tabindex="0" aria-label="Scrollable placeholder reflection"></div><button class="text-detail" data-exhibit="thought">Open detail</button></article>
-      <article aria-labelledby="book-heading"><p class="eyebrow" id="book-heading">所读 · BOOKS</p><canvas class="reading-panel" data-panel="read" aria-label="Placeholder book card"></canvas><div class="card-controls"><button data-step="read" data-delta="-1" aria-label="Previous book">Previous</button><button data-step="read" data-delta="1" aria-label="Next book">Next</button><button data-exhibit="read">Open detail</button></div></article>
+      <article aria-labelledby="book-heading"><p class="eyebrow" id="book-heading">所读 · BOOKS</p><label class="book-picker-label" for="book-picker">Choose a book · 9 read</label><select id="book-picker" aria-label="Choose a book"></select><canvas class="reading-panel" data-panel="read" aria-label="2026 reading collection"></canvas><p id="book-caption" class="book-caption"></p><div class="card-controls"><button data-step="read" data-delta="-1" aria-label="Previous book">Previous</button><button data-step="read" data-delta="1" aria-label="Next book">Next</button><button data-exhibit="read">Open detail</button></div></article>
     </div>
     <p class="reading-foot">An unfinished year. An open space. <span lang="zh">留白，待续。</span></p>
   </section>
-  <dialog id="exhibit-dialog" aria-labelledby="exhibit-title"><button class="close" id="close-dialog" aria-label="Close exhibit">×</button><canvas class="dialog-art" id="dialog-art" aria-label="Selected exhibit"></canvas><div class="dialog-copy"><p class="eyebrow" id="exhibit-type"></p><h2 id="exhibit-title"></h2><p id="exhibit-copy"></p><p class="placeholder-label">2026 COLLECTION · SPACE RESERVED</p></div></dialog>
-  <dialog id="help-dialog" aria-labelledby="help-title"><button class="close" id="close-help" aria-label="Close instructions">×</button><div class="help-copy"><p class="eyebrow">TAKE YOUR TIME</p><h2 id="help-title">A little room to wander.</h2><p>Choose Reading view (2D) or Enter gallery (3D) from the same menu above. In the gallery, choose Photos, Thoughts, or Books to move closer to a display.</p><p>Swipe left or right on a photo or book to browse. Scroll or swipe vertically on a reflection to read. The Previous / Next controls also work with a keyboard. Select Open detail, or tap the display, for a separate 2D reading window.</p><p>Drag the surrounding space to look around. Scroll on the space or pinch to zoom.</p><p>This is the first scene of the 2026 summary. All content is clearly marked as placeholder material.</p><p class="placeholder-label">Immersive headset navigation is planned for a later stage.</p></div></dialog>
+  <dialog id="exhibit-dialog" aria-labelledby="exhibit-title"><button class="close" id="close-dialog" aria-label="Close exhibit">×</button><picture id="photo-detail" hidden><source id="photo-detail-source" type="image/webp"><img id="photo-detail-image" decoding="async" alt=""></picture><canvas class="dialog-art" id="dialog-art" aria-label="Selected exhibit"></canvas><div class="dialog-copy"><p class="eyebrow" id="exhibit-type"></p><h2 id="exhibit-title"></h2><p id="exhibit-copy"></p><dl id="book-metadata" class="book-metadata" hidden></dl><a id="book-link" class="book-link" target="_blank" rel="noopener noreferrer" hidden>View on Douban</a><p class="placeholder-label" id="exhibit-label">2026 COLLECTION · SPACE RESERVED</p></div></dialog>
+  <dialog id="help-dialog" aria-labelledby="help-title"><button class="close" id="close-help" aria-label="Close instructions">×</button><div class="help-copy"><p class="eyebrow">TAKE YOUR TIME</p><h2 id="help-title">A little room to wander.</h2><p>Choose Reading view (2D) or Enter gallery (3D) from the same menu above. In the gallery, choose Photos, Thoughts, or Books to move closer to a display.</p><p>Swipe left or right on a photo or book to browse. Scroll or swipe vertically on a reflection to read. The Previous / Next controls also work with a keyboard. Select Open detail, or tap the display, for a separate 2D reading window.</p><p>Drag the surrounding space to look around. Scroll on the space or pinch to zoom.</p><p>This is the first scene of the 2026 summary. The gallery contains seventeen photographs and nine books read in 2026. Reflections are still placeholders.</p><p class="placeholder-label">Immersive headset navigation is planned for a later stage.</p></div></dialog>
   <noscript><style>.scene-status,.intro,.bottom-bar,.location-label{display:none}.reading[hidden]{display:block!important}</style><p class="no-script">This interactive collection needs JavaScript. The 2026 content is still being prepared.</p></noscript>
-  <script type="module" src="scene.js"></script>
+  <script type="module" src="scene.js?v=2026-photos-1"></script>
 </body>
 </html>
