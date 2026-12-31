@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#e5e9e8">
   <meta name="description" content="共生 · 2026。与 AI 同在，关于存在的思考。">
   <title>共生 · 2026 — 洪浩恺</title>
-  <link rel="stylesheet" href="scene.css?v=2026-gongsheng-1">
+  <link rel="stylesheet" href="scene.css?v=2026-gongsheng-2">
 </head>
 <body>
   <main id="experience">
@@ -22,7 +22,7 @@
     <section class="intro" aria-labelledby="title">
       <p class="eyebrow">二〇二六 · 年度回望</p>
       <h1 id="title">共生</h1>
-      <p class="theme-subtitle">与 AI 同在</p>
+      <p class="theme-subtitle">与所见所思所读同在</p>
     </section>
     <nav id="collection-nav" class="collection-nav" aria-label="展览内容" hidden>
       <button data-focus="seen" aria-pressed="true">所见</button><button data-focus="thought" aria-pressed="false">所思</button><button data-focus="read" aria-pressed="false">所读</button>
@@ -43,7 +43,14 @@
     <div class="reading-heading"><p class="eyebrow">二〇二六</p><h2 id="reading-title">共生</h2><p>与 AI 同在</p></div>
     <div class="reading-grid">
       <article aria-labelledby="photo-heading"><p class="eyebrow" id="photo-heading">所见</p><canvas class="reading-panel" data-panel="seen" aria-label="2026 摄影"></canvas><div class="card-controls"><button data-step="seen" data-delta="-1" aria-label="上一张照片">上一张</button><button data-step="seen" data-delta="1" aria-label="下一张照片">下一张</button><button data-exhibit="seen">展开</button></div></article>
-      <article aria-labelledby="thought-heading"><p class="eyebrow" id="thought-heading">所思</p><h3>共生</h3><div class="reading-text" tabindex="0" aria-label="关于共生的思考"></div><button class="text-detail" data-exhibit="thought">展开</button></article>
+      <article aria-labelledby="thought-heading">
+        <p class="eyebrow" id="thought-heading">所思</p>
+        <h3>存在</h3>
+        <div class="reading-text" tabindex="0" aria-label="关于共生的思考">
+        </div>
+        <button class="text-detail" data-exhibit="thought">展开</button>
+      </article>
+
       <article aria-labelledby="book-heading"><p class="eyebrow" id="book-heading">所读</p><label class="book-picker-label sr-only" for="book-picker">书目</label><select id="book-picker" aria-label="书目"></select><canvas class="reading-panel" data-panel="read" aria-label="2026 阅读"></canvas><p id="book-caption" class="book-caption"></p><div class="card-controls"><button data-step="read" data-delta="-1" aria-label="上一本书">上一本</button><button data-step="read" data-delta="1" aria-label="下一本书">下一本</button><button data-exhibit="read">展开</button></div></article>
     </div>
     <p class="reading-foot">2026 · 共生</p>
@@ -52,9 +59,9 @@
     <button class="close" id="close-dialog" aria-label="关闭">×</button>
     <picture id="photo-detail" hidden><source id="photo-detail-source" type="image/webp"><img id="photo-detail-image" decoding="async" alt=""></picture>
     <canvas class="dialog-art" id="dialog-art" aria-label="作品"></canvas>
-    <div class="dialog-copy"><p class="eyebrow" id="exhibit-type"></p><h2 id="exhibit-title"></h2><p id="exhibit-copy"></p><dl id="book-metadata" class="book-metadata" hidden></dl><a id="book-link" class="book-link" target="_blank" rel="noopener noreferrer" hidden>豆瓣书目</a></div>
+    <div class="dialog-copy"><p class="eyebrow" id="exhibit-type"></p><h2 id="exhibit-title"></h2><div id="exhibit-copy" class="dialog-copy-text"></div><dl id="book-metadata" class="book-metadata" hidden></dl><a id="book-link" class="book-link" target="_blank" rel="noopener noreferrer" hidden>豆瓣书目</a></div>
   </dialog>
   <noscript><p class="no-script">请启用 JavaScript 以浏览展厅。</p></noscript>
-  <script type="module" src="scene.js?v=2026-gongsheng-1"></script>
+  <script type="module" src="scene.js?v=2026-gongsheng-2"></script>
 </body>
 </html>

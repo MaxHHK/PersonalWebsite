@@ -1,14 +1,46 @@
 import * as THREE from './vendor/three.module.js';
-import { state, types, paragraphs, books, photos, change, selected, subscribe, drawPanel } from './content.js?v=2026-gongsheng-1';
+import { state, types, paragraphs, essayImages, books, photos, change, selected, subscribe, drawPanel } from './content.js?v=2026-gongsheng-2';
 
 const $ = (selector) => document.querySelector(selector);
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+function essayFigure(image, sizes) {
+  const figure = document.createElement('figure');
+  figure.className = 'essay-figure';
+  const picture = document.createElement('picture');
+  const source = document.createElement('source');
+  source.type = 'image/webp'; source.srcset = image.webp; source.sizes = sizes;
+  const img = document.createElement('img');
+  img.src = image.fallback; img.srcset = image.jpeg; img.sizes = sizes;
+  img.width = image.width; img.height = image.height;
+  img.alt = image.alt; img.decoding = 'async'; img.loading = 'lazy';
+  picture.append(source, img);
+  const caption = document.createElement('figcaption');
+  caption.textContent = image.caption;
+  figure.append(picture, caption);
+  return figure;
+}
+const essayImagesByParagraph = new Map();
+for (const image of essayImages) {
+  const group = essayImagesByParagraph.get(image.after) || [];
+  group.push(image); essayImagesByParagraph.set(image.after, group);
+}
+function appendEssayParagraphs(container, sizes) {
+  paragraphs.forEach((paragraph, index) => {
+    const element = document.createElement('p');
+    element.textContent = paragraph;
+    container.append(element);
+    for (const image of essayImagesByParagraph.get(index) || []) container.append(essayFigure(image, sizes));
+  });
+}
 function openExhibit(key) {
   const entry = selected(key);
   $('#exhibit-type').textContent = types[key];
   $('#exhibit-title').textContent = entry.title;
-  $('#exhibit-copy').textContent = entry.copy;
-  $('#exhibit-copy').hidden = key === 'seen';
+  const copy = $('#exhibit-copy');
+  copy.replaceChildren();
+  if (key === 'thought') appendEssayParagraphs(copy, '(max-width: 600px) 80vw, 330px');
+  else copy.textContent = entry.copy;
+  copy.hidden = key === 'seen';
   $('#dialog-art').hidden = key === 'seen';
   $('#photo-detail').hidden = key !== 'seen';
   if (key === 'seen') {
@@ -43,7 +75,7 @@ function openExhibit(key) {
 }
 for (const button of document.querySelectorAll('[data-exhibit]')) button.addEventListener('click', () => openExhibit(button.dataset.exhibit));
 for (const button of document.querySelectorAll('[data-step]')) button.addEventListener('click', () => change(button.dataset.step, Number(button.dataset.delta)));
-for (const paragraph of paragraphs) { const p = document.createElement('p'); p.textContent = paragraph; $('.reading-text').appendChild(p); }
+appendEssayParagraphs($('.reading-text'), '(max-width: 600px) 62vw, 250px');
 function refreshReading(key) {
   const panel = document.querySelector(`[data-panel="${key}"]`);
   if (key === 'read') {

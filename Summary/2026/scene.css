@@ -64,6 +64,12 @@ body.dusk .collection-nav button[aria-pressed=true] { color: #fff; }
 .card-controls button:hover, .text-detail:hover { color: #213e43; }
 .reading-text { max-height: 410px; overflow: auto; overscroll-behavior: contain; padding-right: 18px; scrollbar-color: #8eaaa2 #e2e6dc; scrollbar-width: thin; }
 .reading-text p { font-size: 16px; line-height: 2.1; color: #627477; }
+.essay-figure { width: min(100%, 250px); margin: 30px auto 22px; }
+.essay-figure picture { display: block; }
+.essay-figure img { display: block; width: 100%; height: auto; border-radius: 2px; background: #101516; box-shadow: 0 16px 36px -18px #1e343b78, 0 0 0 1px #3852551f; }
+.essay-figure figcaption { margin-top: 12px; color: #829391; font-size: 11px; letter-spacing: 1.8px; line-height: 1.7; text-align: center; font-variant-numeric: tabular-nums; }
+#exhibit-copy .essay-figure { width: min(100%, 330px); margin: 34px auto 32px; }
+#exhibit-copy .essay-figure figcaption { font-size: 12px; color: #748887; }
 .text-detail { margin-top: 16px; }
 .reading-foot { margin: 90px 0 0; font-size: 12px; letter-spacing: 2px; color: #7c8c89; }
 body.reading-mode #experience { height: 112px; min-height: 112px; }
@@ -78,7 +84,9 @@ dialog::backdrop { background: #1e343c50; backdrop-filter: blur(12px); }
 .dialog-art { width: 100%; height: auto; max-height: 350px; object-fit: contain; background: #e5e6da; touch-action: pan-y; cursor: default; }
 .dialog-copy { padding: 30px 42px 40px; }
 .dialog-copy h2 { font-size: 32px; font-weight: 400; line-height: 1.5; margin: 16px 0; overflow-wrap: anywhere; }
-.dialog-copy > p:not(.eyebrow) { font-size: 16px; line-height: 1.9; color: #617375; white-space: pre-line; }
+.dialog-copy-text { font-size: 16px; line-height: 1.9; color: #617375; white-space: pre-line; }
+.dialog-copy-text p { margin: 0 0 1.5em; }
+.dialog-copy-text p:last-child { margin-bottom: 0; }
 .book-metadata { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 12px 20px; margin: 28px 0; font-size: 16px; line-height: 1.6; }
 .book-metadata dt { color: #6a7c7b; }
 .book-metadata dd { margin: 0; overflow-wrap: anywhere; }
